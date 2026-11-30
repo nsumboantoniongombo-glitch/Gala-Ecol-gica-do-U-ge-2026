@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Administração · II Gala Ecológica do Uíge</title>
+<link rel="icon" href="img/logo.png">
+<link href="vendor/bootstrap.min.css" rel="stylesheet">
+<link href="vendor/bootstrap-icons.min.css" rel="stylesheet">
+<link href="css/style.css" rel="stylesheet">
+</head>
+<body>
+<div id="login" class="login-wrap d-none">
+  <form id="lf" class="login-card">
+    <div class="text-center mb-3"><img src="img/logo.png" height="56" alt="">
+      <h1 class="h4 serif mt-2 mb-0" style="color:var(--verde)">Área de Administração</h1>
+      <div class="small text-muted">II Gala Ecológica da Província do Uíge</div></div>
+    <label class="form-label small">Email</label><input id="le" type="email" class="form-control mb-3" autocomplete="username" required>
+    <label class="form-label small">Palavra-passe</label><input id="lp" type="password" class="form-control mb-3" autocomplete="current-password" required>
+    <div id="lerr" class="alert alert-danger py-2 small d-none">Credenciais inválidas.</div>
+    <button class="btn btn-gala w-100">Entrar</button>
+    <a href="index.html" class="d-block text-center small mt-3 text-muted text-decoration-none">← Voltar à votação pública</a>
+  </form>
+</div>
+
+<div id="app" class="d-none">
+  <nav class="side">
+    <div class="marca"><img src="img/logo.png" height="30" alt=""><span>Gala Ecológica</span></div>
+    <div class="pt-2">
+      <a data-v="painel"><i class="bi bi-grid-1x2"></i> Painel</a>
+      <a data-v="votacoes"><i class="bi bi-bar-chart-line"></i> Votações</a>
+      <a data-v="estat"><i class="bi bi-clipboard-data"></i> Estatística</a>
+      <a data-v="result"><i class="bi bi-trophy"></i> Resultados finais</a>
+      <a data-v="extra"><i class="bi bi-box-arrow-in-down"></i> Votos importados</a>
+      <a data-v="gala"><i class="bi bi-display"></i> Apresentar na Gala</a>
+      <a data-v="part"><i class="bi bi-people"></i> Participação</a>
+      <a data-v="def"><i class="bi bi-gear"></i> Definições</a>
+    </div>
+    <div class="fim"><a href="index.html"><i class="bi bi-box-arrow-up-right"></i> Página pública</a>
+      <a id="sair"><i class="bi bi-box-arrow-left"></i> Terminar sessão</a></div>
+  </nav>
+  <main class="main">
+    <div id="aviso" class="alert alert-warning small d-none"></div>
+    <div class="d-flex justify-content-between align-items-center mb-4">
+      <h1 id="tit"></h1><span class="live"><b></b> Tempo real · <span id="hora">--:--:--</span></span>
+    </div>
+
+    <section id="v-painel">
+      <div class="row g-3 mb-3" id="kpis"></div>
+      <div class="row g-3">
+        <div class="col-lg-7"><div class="painel"><h3>Evolução acumulada dos votos</h3><div class="cbox" style="height:290px"><canvas id="ch-tempo"></canvas></div></div></div>
+        <div class="col-lg-5"><div class="painel"><h3>Votos por dia</h3><div id="ultimos"></div></div></div>
+        <div class="col-12"><div class="painel"><h3>Liderança actual por categoria</h3><div class="table-responsive"><table class="table table-sm align-middle mb-0"><thead><tr><th>Categoria</th><th>Líder</th><th class="text-end">Votos</th><th class="text-end">%</th></tr></thead><tbody id="lideres"></tbody></table></div></div></div>
+      </div>
+    </section>
+
+    <section id="v-votacoes" class="d-none">
+      <div class="d-flex flex-wrap gap-3 align-items-center mb-3">
+        <div class="btn-group btn-group-sm" id="grupos"></div>
+        <div class="btn-group btn-group-sm" id="tipos">
+          <button class="btn btn-outline-gala active" data-t="horizontal">Barras horizontais</button>
+          <button class="btn btn-outline-gala" data-t="bar">Barras verticais</button>
+          <button class="btn btn-outline-gala" data-t="doughnut">Rosca</button>
+          <button class="btn btn-outline-gala" data-t="pie">Pizza</button>
+          <button class="btn btn-outline-gala" data-t="radar">Radar</button>
+          <button class="btn btn-outline-gala" data-t="line">Linha</button>
+        </div>
+      </div>
+      <div id="grupo-desc" class="small text-muted mb-3"></div>
+      <div class="row g-3" id="grade"></div>
+    </section>
+
+    <section id="v-estat" class="d-none">
+      <div class="row g-3">
+        <div class="col-lg-3"><div class="list-group lista" id="cats-l"></div>
+          <div class="d-grid gap-2 mt-3">
+            <button class="btn btn-gala btn-sm" id="pdf-all"><i class="bi bi-file-earmark-pdf"></i> PDF completo</button>
+            <button class="btn btn-outline-gala btn-sm" id="csv-all"><i class="bi bi-filetype-csv"></i> CSV completo</button></div></div>
+        <div class="col-lg-9"><div class="painel" id="detalhe"></div></div>
+      </div>
+    </section>
+
+    <section id="v-result" class="d-none">
+      <div class="painel mb-3"><div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+        <div class="small text-muted" style="max-width:560px"><strong class="text-dark">1.</strong> Clique em <em>Anunciar vencedores</em> para apurar automaticamente o 1.º, 2.º e 3.º lugares de todas as categorias. <strong class="text-dark">2.</strong> Reveja o quadro e publique no site. Os mesmos dados são usados na apresentação da Gala.</div>
+        <div class="d-flex flex-wrap gap-2"><button class="btn btn-ouro" id="anunciar"><i class="bi bi-trophy"></i> Anunciar vencedores</button><button class="btn btn-gala" id="pub-all"><i class="bi bi-megaphone"></i> Publicar no site</button><button class="btn btn-outline-gala" id="un-all">Retirar do site</button></div></div></div>
+      <div id="quadro" class="mb-3"></div>
+      <div class="row g-3" id="res-g"></div>
+    </section>
+
+    <section id="v-extra" class="d-none">
+      <div class="alert alert-light border small"><i class="bi bi-info-circle"></i> Acrescente aqui votos recolhidos fora do formulário (por exemplo, votos presenciais). Ficam registados <strong>à parte</strong>, com origem, nota e data, no separador <em>Votos_Importados</em> da folha, e aparecem separados dos votos do público nos relatórios. Um registo pode ser anulado, mas nunca é apagado.</div>
+      <div class="row g-3">
+        <div class="col-lg-5">
+          <div class="painel"><h3>Adicionar votos</h3>
+            <label class="form-label small mb-1">Votação</label><select id="x-cat" class="form-select mb-2"></select>
+            <label class="form-label small mb-1">Entidade</label><select id="x-lab" class="form-select mb-2"></select>
+            <label class="form-label small mb-1">Número de votos</label><input id="x-n" type="number" min="1" max="100000" class="form-control mb-2">
+            <label class="form-label small mb-1">Origem</label><input id="x-or" class="form-control mb-2" placeholder="Ex.: votos presenciais, urna 1">
+            <label class="form-label small mb-1">Nota (opcional)</label><input id="x-nt" class="form-control mb-3" maxlength="160">
+            <button id="x-add" class="btn btn-gala w-100"><i class="bi bi-plus-circle"></i> Registar votos</button></div>
+          <div class="painel mt-3"><h3>Importar de ficheiro CSV</h3>
+            <p class="small text-muted">Colunas: <code>categoria_id;entidade;votos;origem;nota</code>. Descarregue o modelo, preencha a coluna <em>votos</em> e importe. Linhas com 0 votos são ignoradas.</p>
+            <input type="file" id="x-file" accept=".csv,.txt" class="form-control mb-2">
+            <div class="d-flex gap-2"><button id="x-modelo" class="btn btn-outline-gala btn-sm">Descarregar modelo</button><button id="x-imp" class="btn btn-gala btn-sm" disabled>Importar</button></div>
+            <div id="x-prev" class="small mt-2"></div></div>
+        </div>
+        <div class="col-lg-7"><div class="painel"><h3>Registo de votos importados</h3><div id="x-tot" class="small text-muted mb-2"></div>
+          <div class="table-responsive"><table class="table table-sm align-middle"><thead><tr><th>Data</th><th>Votação</th><th>Entidade</th><th class="text-end">Votos</th><th>Origem</th><th></th></tr></thead><tbody id="x-lista"></tbody></table></div></div></div>
+      </div>
+    </section>
+
+    <section id="v-gala" class="d-none">
+      <div class="painel mb-3"><h3>Apresentação para o dia da Gala</h3>
+        <p class="small text-muted mb-3">Uma página própria, em ecrã inteiro, para projectar perante o público e as entidades: estatísticas de participação, votos por categoria, gráficos e o pódio animado dos três primeiros lugares de cada categoria.</p>
+        <div id="gala-st" class="mb-3"></div>
+        <div class="d-flex flex-wrap gap-2"><button class="btn btn-ouro" id="anunciar2"><i class="bi bi-trophy"></i> Anunciar vencedores</button><button class="btn btn-gala" id="abrir-gala"><i class="bi bi-display"></i> Abrir apresentação da Gala</button></div></div>
+      <div class="painel"><h3>Comandos durante a apresentação</h3><div class="row small g-2">
+        <div class="col-md-4"><kbd>→</kbd> ou <kbd>Espaço</kbd> avançar (cada toque revela um lugar do pódio)</div><div class="col-md-4"><kbd>←</kbd> recuar</div><div class="col-md-4"><kbd>F</kbd> ecrã inteiro</div></div></div>
+    </section>
+
+    <section id="v-part" class="d-none">
+      <div class="alert alert-light border small"><i class="bi bi-shield-lock"></i> O site mostra apenas totais lidos do Google Sheets. Emails e votos individuais nunca chegam ao site.</div>
+      <div class="row g-3 mb-3" id="kp2"></div>
+      <div class="row g-3"><div class="col-lg-6"><div class="painel"><h3>Votos por dia</h3><div class="cbox" style="height:280px"><canvas id="ch-dia"></canvas></div></div></div>
+      <div class="col-lg-6"><div class="painel"><h3>Votos por hora do dia</h3><div class="cbox" style="height:280px"><canvas id="ch-hora"></canvas></div></div></div></div>
+    </section>
+
+    <section id="v-def" class="d-none">
+      <div class="row g-3">
+        <div class="col-lg-6"><div class="painel"><h3>Ligação ao Google Sheets</h3><div id="gstat" class="small mb-3"></div>
+          <div class="d-flex flex-wrap gap-2"><a class="btn btn-gala btn-sm" id="link-form" target="_blank" rel="noopener"><i class="bi bi-box-arrow-up-right"></i> Abrir formulário</a>
+          <span id="gchave"><button class="btn btn-outline-gala btn-sm" id="chave"><i class="bi bi-key"></i> Chave de publicação</button></span></div></div></div>
+        <div class="col-lg-6"><div class="painel"><h3>Estado dos dados</h3><div id="gperg"></div></div></div>
+        <div class="col-12" id="ensaio"><div class="painel"><h3>Modo ensaio</h3>
+          <p class="small text-muted">Sem ligação ao Google, pode gerar dados fictícios (só neste navegador) para ensaiar o painel e a apresentação da Gala.</p>
+          <div class="input-group mb-2" style="max-width:420px"><input type="number" id="nseed" class="form-control" value="150" min="1" max="2000"><button class="btn btn-outline-gala" id="seed">Gerar dados de ensaio</button></div>
+          <button class="btn btn-sm btn-light" id="rmdemo">Limpar dados de ensaio</button></div></div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div class="modal fade" id="mEmp" tabindex="-1"><div class="modal-dialog modal-dialog-centered"><div class="modal-content">
+  <div class="modal-header"><h5 class="modal-title" id="mEmpT">Resolver empate</h5><button class="btn-close" data-bs-dismiss="modal"></button></div>
+  <div class="modal-body"><p class="small text-muted" id="mEmpP"></p><div id="mEmpS"></div><div id="mEmpE" class="alert alert-danger small mt-3 mb-0 d-none"></div></div>
+  <div class="modal-footer"><button class="btn btn-light btn-sm me-auto" id="mEmpR">Repor ordem automática</button><button class="btn btn-gala" id="mEmpOk">Guardar classificação</button></div>
+</div></div></div>
+<script src="vendor/chart.umd.js"></script>
+<script src="vendor/jspdf.umd.min.js"></script>
+<script src="vendor/jspdf.plugin.autotable.min.js"></script>
+<script src="vendor/bootstrap.bundle.min.js"></script>
+<script src="js/config.js"></script><script src="js/store.js"></script><script src="js/report.js"></script>
+<script src="js/admin.js"></script>
+</body>
+</html>
