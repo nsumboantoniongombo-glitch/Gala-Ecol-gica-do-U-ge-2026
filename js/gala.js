@@ -25,14 +25,14 @@
   }
 
   /* construção dos slides */
-  const top = () => `<div class="top"><img src="img/logo.png" alt=""><span>II Gala Ecológica da Província do Uíge</span><em>Votação pública</em></div>`;
+  const top = () => `<div class="top"><img src="img/logo.jpg" alt=""><span>II Gala Ecológica da Província do Uíge</span><em>Votação pública</em></div>`;
   const tipoTxt = c => c.tipo === "mun" ? "municípios" : "escolas";
   const nPrim = n => ["", "O primeiro", "Os dois primeiros", "Os três primeiros"][Math.min(n, 3)];
   function build() {
     const H = [], CATS = Store.CATS, GR = Store.GRUPOS, MC = Store.MC, EC = Store.EC;
     const ent = new Set(); CATS.forEach(c => S.cats[c.id].all.forEach(x => ent.add(x.nome)));
     const porCat = [...MC.map(m => [m.nome, m.ic, Object.keys(Store.CLASSES).reduce((a, cl) => a + S.cats[m.k + "_" + cl].total, 0)]), ...EC.map(e => [e.nome, e.ic, S.cats[e.k].total])];
-    H.push({ k: "cover", h: `<section class="slide cover"><img class="logo-g anim" style="--d:.1s" src="img/logo.png" alt=""><h1 class="anim" style="--d:.4s">II Gala Ecológica<br>da Província do Uíge</h1><div class="rule anim" style="--d:.7s"></div><p class="anim" style="--d:.9s">Apuramento dos resultados da votação pública</p><p class="lema anim" style="--d:1.2s">Por um Uíge mais verde, limpo e sustentável!</p></section>` });
+    H.push({ k: "cover", h: `<section class="slide cover"><img class="logo-g anim" style="--d:.1s" src="img/logo.jpg" alt=""><h1 class="anim" style="--d:.4s">II Gala Ecológica<br>da Província do Uíge</h1><div class="rule anim" style="--d:.7s"></div><p class="anim" style="--d:.9s">Apuramento dos resultados da votação pública</p><p class="lema anim" style="--d:1.2s">Por um Uíge mais verde, limpo e sustentável!</p></section>` });
     H.push({ k: "stats", h: `<section class="slide">${top()}<div class="kicker anim">A voz da população</div><h2 class="anim" style="--d:.1s">Participação na votação</h2>
       <div class="kpis anim" style="--d:.3s">
         <div class="kp"><b data-n="${S.participantes}">0</b><span>respostas do público</span></div>
@@ -62,7 +62,7 @@
       H.push({ k: "board", h: `<section class="slide">${top()}<div class="kicker anim">Quadro de honra</div><h2 class="anim" style="--d:.1s">${g.nome}: os vencedores</h2><div class="board anim" style="--d:.4s">${cs.map(c => { const t = S.cats[c.id].top, w = t.filter(x => x.rk === 1), o = r => t.filter(x => x.rk === r).map(x => E(x.nome)).join(", ") || "—";
         return `<div class="bc"><small>${c.nome}</small><div class="w">${w.map(x => E(x.nome)).join(" / ") || "—"}</div><div class="p">${w[0] ? fmt(w[0].pct) + " dos votos" : ""}</div><div class="o">2.º ${o(2)}<br>3.º ${o(3)}</div></div>`; }).join("")}</div></section>` });
     });
-    H.push({ k: "fim", h: `<section class="slide cover"><img class="logo-g anim" style="--d:.1s" src="img/logo.png" alt=""><h1 class="anim" style="--d:.4s">Obrigado</h1><div class="rule anim" style="--d:.7s"></div><p class="anim" style="--d:.9s">A todos os que participaram na votação e que cuidam do ambiente do Uíge.</p><p class="lema anim" style="--d:1.2s">Por um Uíge mais verde, limpo e sustentável!</p></section>` });
+    H.push({ k: "fim", h: `<section class="slide cover"><img class="logo-g anim" style="--d:.1s" src="img/logo.jpg" alt=""><h1 class="anim" style="--d:.4s">Obrigado</h1><div class="rule anim" style="--d:.7s"></div><p class="anim" style="--d:.9s">A todos os que participaram na votação e que cuidam do ambiente do Uíge.</p><p class="lema anim" style="--d:1.2s">Por um Uíge mais verde, limpo e sustentável!</p></section>` });
     $("#slides").innerHTML = H.map(x => x.h).join(""); slides = H;
   }
 
