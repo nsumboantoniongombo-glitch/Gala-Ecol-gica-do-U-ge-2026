@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Votar · II Gala Ecológica da Província do Uíge</title>
+<link rel="icon" href="img/logo.png">
+<link href="vendor/bootstrap.min.css" rel="stylesheet">
+<link href="vendor/bootstrap-icons.min.css" rel="stylesheet">
+<link href="css/style.css" rel="stylesheet">
+</head>
+<body class="site votar-bg">
+<nav class="nav-site"><div class="container d-flex align-items-center justify-content-between">
+  <a href="index.html" class="d-flex align-items-center gap-2 text-decoration-none"><img src="img/logo.png" height="34" alt=""><span class="marca-s">Gala Ecológica <small>Uíge</small></span></a>
+  <a href="index.html" class="small text-muted text-decoration-none"><i class="bi bi-arrow-left"></i> Início</a>
+</div></nav>
+
+<main class="container vt-wrap" style="max-width:860px">
+  <div class="text-center mb-4">
+    <span class="sobre-t">Votação pública</span>
+    <h1 class="serif" style="color:var(--verde)">Escolha quem mais cuida do Uíge</h1>
+    <p class="text-muted mb-0">Escolha o município de cada classe (B, C, D e E) nas três categorias municipais e as escolas nas três categorias escolares. No fim, submeta o voto.</p>
+  </div>
+  <div class="regras">
+    <div><i class="bi bi-google"></i> Email verificado pela Google</div>
+    <div><i class="bi bi-1-circle"></i> Um voto por conta</div>
+    <div><i class="bi bi-lock"></i> Dados pessoais nunca divulgados</div>
+  </div>
+  <div class="embed-card">
+    <iframe id="gf" title="Formulário de votação" loading="eager">A carregar…</iframe>
+  </div>
+  <p class="text-center small text-muted mt-3">O formulário não abre ou pede para entrar? <a id="gf-abrir" href="#" target="_blank" rel="noopener">Abra-o numa janela própria</a>.</p>
+</main>
+
+<script src="js/config.js"></script>
+<script>
+  var c = window.GALA_CONFIG || {};
+  document.getElementById("gf").src = c.FORM_EMBED || c.FORM_URL;
+  document.getElementById("gf-abrir").href = c.FORM_URL;
+</script>
+</body>
+</html>

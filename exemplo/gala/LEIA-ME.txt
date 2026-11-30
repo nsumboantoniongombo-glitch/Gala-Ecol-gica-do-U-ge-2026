@@ -1,0 +1,23 @@
+II GALA ECOLÓGICA DA PROVÍNCIA DO UÍGE - SISTEMA (v7, classes B/C/D/E)
+
+PÁGINAS
+  index.html  site público (landing + resultados publicados)
+  votar.html  votação (formulário Google incorporado)
+  admin.html  administração: admin@galaecologica.ao / Uige@2026   (altere em js/store.js, linha ADMIN)
+  gala.html   apresentação da Gala (abre a partir do admin > Apresentar na Gala)
+
+LIGAÇÃO AOS DADOS (já preenchida em js/config.js)
+  Folha oficial: 1ZiigDxthsS3AyscyUxBKNMMjJYOKp5nDpBs3NPVFzXE
+  Apps Script (/exec): AKfycbxs3SB_xXhlr...  (o do seu projecto)
+  Antes de usar, ACTUALIZE o Apps Script com apps-script/Code.gs:
+   1) script.google.com > o seu projecto > apague o código e cole Code.gs
+   2) Altere CHAVE_ADMIN. Guarde.   3) Execute "autorizar" e aceite as permissões.
+   4) Implementar > Gerir implementações > lápis > Nova versão > Implementar.
+  Em admin > Definições deve aparecer "Ligado ao Google Sheets" e "Votações com dados 15 de 15".
+
+VOTOS IMPORTADOS (admin > Votos importados)
+  Ficam no separador "Votos_Importados" da folha (data, categoria, entidade, votos, origem, nota). Anular marca "ANULADO", não apaga.
+  Os relatórios mostram sempre: votos do público, votos importados e total.
+
+EMPATES: admin > Resultados finais > "Resolver empate" (uma entidade por lugar, sem repetições).
+COLOCAR ONLINE: arraste a pasta para https://app.netlify.com/drop
