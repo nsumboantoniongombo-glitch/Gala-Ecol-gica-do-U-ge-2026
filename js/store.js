@@ -119,7 +119,7 @@
     },
     /* votos importados pelo admin (sempre registados à parte, com origem e nota) */
     async extraAdd(itens) {
-      if (!REMOTE) { const ex = rd(KX, []); itens.forEach(it => ex.push({ id: "l" + Date.now() + Math.random().toString(36).slice(2, 6), ts: Date.now(), contest: it.contest, label: it.label, votes: +it.votes, origem: it.origem || "", nota: it.nota || "" })); wr(KX, ex); return { ok: true }; }
+      if (!REMOTE) { const ex = rd(KX, []); itens.forEach(it => ex.push({ id: "l" + Date.now() + Math.random().toString(36).slice(2, 6), ts: Date.now(), contest: it.contest, label: it.label, votes: +it.votes, origem: it.origem || "", nota: it.nota || "" })); wr(KX, ex); D.extras = ex; D.total = D.extras.reduce((a, b) => a + (b.votes || 0), 0); D.participantes = D.total; return { ok: true }; }
       const antes = D.extras.length;
       return Store.enviar({ acao: "extra_add", itens }, async () => { const r = await pedir("dados"); return r && r.extras && r.extras.length >= antes + itens.length; });
     },
