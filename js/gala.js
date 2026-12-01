@@ -36,9 +36,9 @@
     H.push({ k: "stats", h: `<section class="slide">${top()}<div class="kicker anim">A voz da população</div><h2 class="anim" style="--d:.1s">Participação na votação</h2>
       <div class="kpis anim" style="--d:.3s">
         <div class="kp"><b data-n="${S.participantes}">0</b><span>respostas do público</span></div>
-        <div class="kp"></div>
+        <div class="kp"><b data-n="16">16</b><span>16 ESCOLAS</span></div>
         <div class="kp"><b data-n="${CATS.length}">0</b><span>votações em disputa</span></div>
-        <div class="kp"><b data-n="38">0</b><span>22 municípios e 16 escolas</span></div></div>
+        <div class="kp"><b data-n="22">22</b><span>22 MUNICIPIOS</span></div>
       <div class="grid2 anim" style="--d:.6s"><div class="card"><h4>Respostas por dia</h4><div class="chbox"><canvas id="c-dia"></canvas></div></div>
       <div class="card"><h4>Votos por categoria</h4>${porCat.map(r => `<div class="crow"><i class="bi ${r[1]}"></i><span>${r[0]}</span><b>${nf(r[2])}</b></div>`).join("")}</div></div></section>`,
       on: () => { count(); chart("c-dia", { type: "bar", data: { labels: S.dias.l, datasets: [{ data: S.dias.v, backgroundColor: "#c19a3f", borderRadius: 3 }] }, options: opt(false) }); } });
