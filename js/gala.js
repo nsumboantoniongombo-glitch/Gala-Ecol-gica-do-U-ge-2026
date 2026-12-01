@@ -25,7 +25,7 @@
   }
 
   /* construção dos slides */
-  const top = () => `<div class="top"><img src="img/logo.jpg" alt=""><span>II Gala Ecológica da Província do Uíge</span><em>Votação pública</em></div>`;
+  const top = () => `<div class="top"><img src="img/logo.jpg" alt=""><span>Gabinete Provincial do Ambiente-Uíge</span><em>Votação pública</em></div>`;
   const tipoTxt = c => c.tipo === "mun" ? "municípios" : "escolas";
   const nPrim = n => ["", "O primeiro", "Os dois primeiros", "Os três primeiros"][Math.min(n, 3)];
   function build() {
