@@ -22,10 +22,11 @@ h2{font-size:68px;margin:0 0 34px;color:#fff;line-height:1.1}
 .cover p{font-size:34px;color:#cfe0d3;margin:0}.cover .lema{font-family:Georgia,serif;font-style:italic;color:#e3c46f;margin-top:20px;font-size:38px}
 /* cartões */
 .card{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);border-radius:6px;padding:30px 34px}
+.card canvas{width:100%;height:auto}
 .card h4{margin:0 0 18px;font-size:22px;color:#c19a3f;letter-spacing:3px;text-transform:uppercase;font-weight:600}
 .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:26px;margin-bottom:30px}
 .kp{border-left:4px solid #c19a3f;padding:6px 0 6px 26px}.kp b{display:block;font-family:Georgia,serif;font-size:96px;font-weight:400;line-height:1;color:#fff}.kp span{font-size:24px;color:#bfd2c4}
-.grid2{display:grid;grid-template-columns:1.15fr 1fr;gap:28px;height:470px}
+.grid2{display:grid;grid-template-columns:1.15fr 1fr;gap:28px;min-height:400px}
 .chbox{position:relative;height:calc(100% - 50px)}
 .crow{display:flex;align-items:center;gap:16px;padding:12px 0;border-bottom:1px solid rgba(255,255,255,.08);font-size:25px}
 .crow i{color:#c19a3f;font-size:28px;width:34px}.crow span{flex:1}.crow b{font-family:Georgia,serif;font-size:34px;font-weight:400}
