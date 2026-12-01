@@ -36,7 +36,7 @@
     H.push({ k: "stats", h: `<section class="slide">${top()}<div class="kicker anim">A voz da população</div><h2 class="anim" style="--d:.1s">Participação na votação</h2>
       <div class="kpis anim" style="--d:.3s">
         <div class="kp"><b data-n="${S.participantes}">0</b><span>respostas do público</span></div>
-        <div class="kp"><b data-n="${S.extra || 0}">0</b><span>votos presenciais registados</span></div>
+        <div class="kp"></div>
         <div class="kp"><b data-n="${CATS.length}">0</b><span>votações em disputa</span></div>
         <div class="kp"><b data-n="38">0</b><span>22 municípios e 16 escolas</span></div></div>
       <div class="grid2 anim" style="--d:.6s"><div class="card"><h4>Respostas por dia</h4><div class="chbox"><canvas id="c-dia"></canvas></div></div>
