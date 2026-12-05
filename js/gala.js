@@ -2,6 +2,8 @@
   const $ = s => document.querySelector(s), CATS = Store.CATS, E = Store.esc;
   const fmt = n => n.toFixed(1).replace(".", ",") + "%", nf = n => n.toLocaleString("pt-PT");
   let S, slides = [], steps = [], idx = 0, sub = 0, charts = {};
+  const KV = "gala_uige_video_v1";
+  const vidSrc = () => { try { const v = JSON.parse(localStorage.getItem(KV) || "null"); if (v && v.data) return v.data; } catch (e) {} return "vid/municipios.mp4"; };
 
   /* ajuste ao ecrã */
   const fit = () => $("#stage").style.setProperty("--s", Math.min(innerWidth / 1920, innerHeight / 1080));
@@ -18,7 +20,7 @@
     S = Store.apuramento();
     if (!S) {
       g.innerHTML = `<div class="box"><h1>Vencedores ainda não apurados</h1><p>Apure agora os resultados para iniciar a apresentação.</p><button id="ap">Anunciar vencedores</button></div>`;
-      $("#ap").onclick = () => { if (!Store.dados().total) return alert("Ainda não existem votos."); Store.apurar(); gate(); };
+      $("#ap").onclick = () => { if (!Store.dados().total) return alert("Ainda não existem votos."); const s = Store.apurar(), ex = Store.totalExtra(); if (Store.remote && ex > 0) { s.votos += ex; s.participantes = s.votos; s.extra = 0; localStorage.setItem("gala_uige_apur_v4", JSON.stringify(s)); } gate(); };
       return;
     }
     g.classList.add("d-none"); $("#ctl").classList.remove("d-none"); build(); show(0, false);
@@ -30,27 +32,45 @@
   const nPrim = n => ["", "O primeiro", "Os dois primeiros", "Os três primeiros"][Math.min(n, 3)];
   function build() {
     const H = [], CATS = Store.CATS, GR = Store.GRUPOS, MC = Store.MC, EC = Store.EC;
-    const ent = new Set(); CATS.forEach(c => S.cats[c.id].all.forEach(x => ent.add(x.nome)));
-    const porCat = [...MC.map(m => [m.nome, m.ic, Object.keys(Store.CLASSES).reduce((a, cl) => a + S.cats[m.k + "_" + cl].total, 0)]), ...EC.map(e => [e.nome, e.ic, S.cats[e.k].total])];
+    const escs = [...new Set(EC.flatMap(e => (S.cats[e.k] ? S.cats[e.k].all : []).map(x => x.nome)))];
+    const votosTotal = CATS.reduce((a, c) => a + (S.cats[c.id] ? S.cats[c.id].total : 0), 0);
     H.push({ k: "cover", h: `<section class="slide cover"><img class="logo-g anim" style="--d:.1s" src="img/logo.jpg" alt=""><h1 class="anim" style="--d:.4s">II Gala Ecológica<br>da Província do Uíge</h1><div class="rule anim" style="--d:.7s"></div><p class="anim" style="--d:.9s">Apuramento dos resultados da votação pública</p><p class="lema anim" style="--d:1.2s">Por um Uíge mais verde, limpo e sustentável!</p></section>` });
     H.push({ k: "stats", h: `<section class="slide">${top()}<div class="kicker anim">A voz da população</div><h2 class="anim" style="--d:.1s">Participação na votação</h2>
       <div class="kpis anim" style="--d:.3s">
         <div class="kp"><b data-n="${S.participantes}">0</b><span>respostas do público</span></div>
-        <div class="kp"><b data-n="16">16</b><span>16 ESCOLAS</span></div>
+        <div class="kp"><b data-n="16">16</b><span>escolas</span></div>
         <div class="kp"><b data-n="${CATS.length}">0</b><span>votações em disputa</span></div>
-        <div class="kp"><b data-n="22">22</b><span>22 MUNICIPIOS</span></div>
-      <div class="grid2 anim" style="--d:.6s"><div class="card"><h4>Respostas por dia</h4><div class="chbox"><canvas id="c-dia"></canvas></div></div>
-      <div class="card"><h4>Votos por categoria</h4>${porCat.map(r => `<div class="crow"><i class="bi ${r[1]}"></i><span>${r[0]}</span><b>${nf(r[2])}</b></div>`).join("")}</div></div></section>`,
-      on: () => { count(); chart("c-dia", { type: "bar", data: { labels: S.dias.l, datasets: [{ data: S.dias.v, backgroundColor: "#c19a3f", borderRadius: 3 }] }, options: opt(false) }); } });
+        <div class="kp"><b data-n="22">22</b><span>municípios</span></div>
+      </div>
+      <div class="hero anim" style="--d:.55s">
+        <div class="hero-n"><b data-n="${votosTotal}">0</b><span>votos no total · ${nf(S.participantes)} respostas do público</span></div>
+        <div class="hero-f">Votação de <strong>${S.dias.l[0] || "—"}</strong> a <strong>${S.dias.l[S.dias.l.length - 1] || "—"}</strong><br>${CATS.length} votações · apurado em ${new Date(S.ts).toLocaleDateString("pt-PT", { day: "numeric", month: "long", year: "numeric" })}</div>
+      </div></section>`,
+      on: () => { count(); } });
+    H.push({ k: "disputa", h: `<section class="slide">${top()}<div class="kicker anim">O que está em disputa</div><h2 class="anim" style="--d:.1s"><b data-n="22">0</b> municípios · <b data-n="16">16</b> escolas · <b data-n="${CATS.length}">0</b> votações</h2>
+      <div class="duo anim" style="--d:.3s">
+        <div class="card duo-c"><h4><i class="bi bi-geo-alt"></i>Municípios por classe</h4>
+          ${Object.entries(Store.CLASSES).map(([cl, ms]) => `<div class="cl-b"><span class="cl-t">Classe ${cl} · ${ms.length} municípios</span><div class="chips">${ms.map(m => `<span class="chip">${E(m)}</span>`).join("")}</div></div>`).join("")}
+          <div class="duo-f">Categorias: ${MC.map(m => `${E(m.nome)} (22)`).join(" · ")} — cada uma votada nas 4 classes</div></div>
+        <div class="card duo-c"><h4><i class="bi bi-mortarboard"></i>Escolas por categoria (${escs.length} no total)</h4>
+          ${EC.map(e => { const n = S.cats[e.k] ? S.cats[e.k].all.length : 0; return `<div class="cl-b"><span class="cl-t"><i class="bi ${e.ic}"></i>${E(e.nome)} · ${n} escolas</span><div class="chips">${(S.cats[e.k] ? S.cats[e.k].all : []).map(x => `<span class="chip">${E(x.nome)}</span>`).join("")}</div></div>`; }).join("")}
+          <div class="duo-f">Votação geral das escolas, sem divisão por classes</div></div>
+      </div></section>`,
+      on: () => { count(); } });
+    H.push({ k: "video", h: `<section class="slide cover vs">${top()}<div class="kicker anim">Conheça o território</div><h1 class="anim" style="--d:.2s">Municípios e escolas<br>da Província do Uíge</h1><div class="rule anim" style="--d:.45s"></div>
+      <div class="vwrap anim" style="--d:.6s"><video id="gala-video" src="${vidSrc()}" controls playsinline preload="metadata" autoplay="false"></video><button class="vplay" id="vplay" type="button"><i class="bi bi-play-fill"></i><span>Reproduzir</span></button></div></section>`,
+      on: () => { const v = $("#gala-video"), b = $("#vplay"); if (!v || !b) return; v.currentTime = 0; v.onplay = () => b.classList.add("d-none"); v.onpause = () => b.classList.remove("d-none"); b.onclick = () => v.play(); } });
     GR.forEach(g => {
       const cs = CATS.filter(c => c.grupo === g.id), nomes = [...new Set(cs.flatMap(c => S.cats[c.id].all.map(x => x.nome)))];
-      H.push({ k: "intro", h: `<section class="slide cover">${top()}<div class="kicker anim">${g.id === "esc" ? "Votação geral" : "Votação por classe"}</div><h1 class="anim" style="--d:.2s">${g.nome}</h1><div class="rule anim" style="--d:.5s"></div>
-        <p class="anim" style="--d:.7s;max-width:1400px;line-height:1.5">${g.desc}</p><p class="lema anim" style="--d:1s;font-size:30px">${nomes.length} ${g.tipo === "mun" ? "municípios" : "escolas"} · ${cs.length} categorias</p></section>` });
+      H.push({ k: "intro", h: `<section class="slide cover">${top()}<div class="kicker anim">${g.id === "esc" ? "Votação geral" : "Votação por classe"}</div><h1 class="anim" style="--d:.2s">${g.nome}</h1><div class="rule anim" style="--d:.45s"></div>
+        <p class="anim" style="--d:.6s;max-width:1400px;line-height:1.5">${g.desc}</p>
+        <p class="anim cats-big" style="--d:.8s">${cs.map(c => E(c.nome)).join("<br>")}</p>
+        <p class="lema anim" style="--d:1.1s;font-size:28px">${nomes.length} ${g.tipo === "mun" ? "municípios" : "escolas"} · ${cs.length} categorias</p></section>` });
       cs.forEach((c, i) => {
         const d = S.cats[c.id], minTop = d.top.length ? Math.min(...d.top.map(x => x.votos)) : Infinity, oculto = x => x.votos > 0 && x.votos >= minTop;
         H.push({ k: "cs", h: `<section class="slide">${top()}<div class="kicker anim">${g.nome} · Categoria ${i + 1} de ${cs.length} · Estatística</div><h2 class="anim" style="--d:.1s">${E(c.nome)}</h2>
           <div class="split"><div class="tiles anim" style="--d:.35s">
-            <div class="card tl"><small>Votos nesta votação</small><b data-n="${d.total}">0</b>${d.extra ? `<small style="color:#e3c46f">inclui ${d.extra} votos presenciais</small>` : ""}</div>
+            <div class="card tl"><small>Votos nesta votação</small><b data-n="${d.total}">0</b></div>
             <div class="card tl"><small>${tipoTxt(c)} em votação</small><b data-n="${d.n}">0</b></div>
             <div class="card tl ouro"><small>${d.top.length ? nPrim(d.top.length) : "Votação"}</small><b class="nm"><i class="bi bi-lock-fill"></i> Em segredo</b><small style="color:#e3c46f">Revelado no slide seguinte</small></div></div>
           <div class="card anim" style="--d:.55s"><h4>${d.n > 10 ? "Os 10 " + tipoTxt(c) + " mais votados" : "Votos por " + (c.tipo === "mun" ? "município" : "escola")} <span style="color:#bfd2c4;letter-spacing:1px;text-transform:none;font-weight:400">· ${d.top.length > 1 ? "os primeiros lugares ficam em segredo" : "o primeiro lugar fica em segredo"}</span></h4><div class="chbox"><canvas id="c-${c.id}"></canvas></div></div></div></section>`,
@@ -81,6 +101,7 @@
     $("#cnt").textContent = (idx + 1) + " / " + slides.length;
   }
   function show(i, back) {
+    document.querySelectorAll(".slide video").forEach(v => v.pause());
     document.querySelectorAll(".slide").forEach((s, k) => { s.classList.remove("on"); if (k === i) { void s.offsetWidth; s.classList.add("on"); } });
     idx = i; sub = back ? maxSub(i) : 0; apply(); if (slides[i].on) slides[i].on();
   }

@@ -16,6 +16,9 @@
     if (!Store.auth() || busy) return; busy = true;
     try { await Store.load(); } finally { busy = false; }
     const d = Store.dados();
+    /* se já foi apurado e chegou voto novo (público ou importado), volta a somar automaticamente */
+    const snap = Store.apuramento();
+    if (snap && d.ok) { const esperado = Store.remote ? d.total + Store.totalExtra() : d.total; if (snap.votos !== esperado) apurarComSoma(); }
     $("#hora").textContent = d.ok ? new Date().toLocaleTimeString("pt-PT") : "sem ligação";
     $("#aviso").classList.toggle("d-none", d.ok && Store.remote);
     $("#aviso").innerHTML = !d.ok ? `<strong>Sem ligação ao Google Sheets.</strong> ${E(d.erro || "")}` : '<strong>Modo ensaio:</strong> dados fictícios e locais. Para receber os votos reais, preencha <code>ENDPOINT</code> em <code>js/config.js</code>.';
@@ -83,8 +86,19 @@
 
   /* resultados finais */
   const quando = t => new Date(t).toLocaleString("pt-PT");
-  async function pedirChave() { if (!Store.remote || Store.chave()) return true; const k = prompt("Chave de publicação (CHAVE_ADMIN definida no Apps Script):"); if (!k) return false; Store.chave(k.trim()); return true; }
-  function anunciar() { if (!Store.dados().total && !Store.totalExtra()) return alert("Ainda não existem votos para apurar."); Store.apurar(); view === "gala" ? gala() : result(); }
+  async function pedirChave() { if (!Store.remote || Store.chave()) return true; const k = await Dlg.prompt("Chave de publicação (CHAVE_ADMIN definida no Apps Script):", "Chave de publicação"); if (!k || !k.trim()) return false; Store.chave(k.trim()); return true; }
+  /* apuramento com soma automática dos votos importados ao total do público */
+  function apurarComSoma() {
+    const snap = Store.apurar(), ex = Store.totalExtra();
+    if (Store.remote && ex > 0) { snap.votos += ex; snap.participantes = snap.votos; snap.extra = 0; localStorage.setItem("gala_uige_apur_v4", JSON.stringify(snap)); }
+    return snap;
+  }
+  function anunciar() {
+    const d = Store.dados(), ex = Store.totalExtra();
+    if (!d.total && !ex) return alert("Ainda não existem votos para apurar.");
+    apurarComSoma();
+    view === "gala" ? gala() : result();
+  }
   function quadro() {
     const s = Store.apuramento();
     if (!s) return '<div class="alert alert-secondary small mb-0">Ainda não foram anunciados os vencedores. Clique em <strong>Anunciar vencedores</strong>.</div>';
@@ -109,11 +123,11 @@
     alert(r.ok ? "Resultados actualizados no site." : r.msg); result(); return r.ok;
   }
   $("#res-g").onclick = async e => { const p = e.target.closest("[data-pub]"), u = e.target.closest("[data-un]"), m = e.target.closest("[data-emp]"); if (m) return abrirEmpate(m.dataset.emp);
-    if (p && confirm("Publicar este resultado na página inicial?")) { Store.publicar(p.dataset.pub); await enviar(p); }
-    if (u && confirm("Retirar este resultado da página inicial?")) { Store.retirar(u.dataset.un); await enviar(u); } };
+    if (p && await Dlg.confirm("Publicar este resultado na página inicial?", "Publicar resultado")) { Store.publicar(p.dataset.pub); await enviar(p); }
+    if (u && await Dlg.confirm("Retirar este resultado da página inicial?", "Retirar resultado")) { Store.retirar(u.dataset.un); await enviar(u); } };
   $("#anunciar").onclick = anunciar; $("#anunciar2").onclick = anunciar;
-  $("#pub-all").onclick = async e => { if (!Store.apuramento()) return alert("Primeiro clique em Anunciar vencedores."); if (confirm("Publicar na página inicial os resultados de todas as votações?")) { CATS.forEach(c => Store.publicar(c.id)); await enviar(e.currentTarget); } };
-  $("#un-all").onclick = async e => { if (confirm("Retirar todos os resultados publicados?")) { CATS.forEach(c => Store.retirar(c.id)); await enviar(e.currentTarget); } };
+  $("#pub-all").onclick = async e => { if (!Store.apuramento()) return alert("Primeiro clique em Anunciar vencedores."); if (await Dlg.confirm("Publicar na página inicial os resultados de todas as votações?", "Publicar tudo")) { CATS.forEach(c => Store.publicar(c.id)); await enviar(e.currentTarget); } };
+  $("#un-all").onclick = async e => { if (await Dlg.confirm("Retirar todos os resultados publicados?", "Retirar tudo")) { CATS.forEach(c => Store.retirar(c.id)); await enviar(e.currentTarget); } };
 
   /* desempate manual: uma entidade por lugar, sem repetições */
   let empId = null;
@@ -139,9 +153,13 @@
   $("#x-cat").onchange = xLab;
   function extra() {
     const ex = Store.dados().extras, tot = Store.totalExtra();
-    $("#x-tot").textContent = ex.length ? `${ex.length} registo(s) · ${tot} votos importados · ${Store.dados().total} respostas do público.` : "Ainda não há votos importados.";
-    $("#x-lista").innerHTML = ex.slice().sort((a, b) => b.ts - a.ts).map(e => { const c = CATS.find(x => x.id === e.contest);
-      return `<tr><td class="small">${quando(e.ts)}</td><td class="small">${E(c ? T(c) : e.contest)}</td><td>${E(e.label)}</td><td class="text-end"><strong>${e.votes}</strong></td><td class="small">${E(e.origem || "")}${e.nota ? '<div class="text-muted">' + E(e.nota) + "</div>" : ""}</td><td class="text-end"><button class="btn btn-sm text-danger" data-xdel="${E(e.id)}" title="Anular"><i class="bi bi-x-circle"></i></button></td></tr>`; }).join("") || '<tr><td colspan="6" class="text-muted">Sem registos.</td></tr>';
+    const grupos = {};
+    ex.forEach(e => { const k = e.contest + "|" + e.label; const g = grupos[k] = grupos[k] || { contest: e.contest, label: e.label, votes: 0, n: 0, ids: [], ts: 0, origem: e.origem || "", nota: e.nota || "" };
+      g.votes += e.votes || 0; g.n++; g.ids.push(e.id); if (e.ts > g.ts) { g.ts = e.ts; g.origem = e.origem || g.origem; g.nota = e.nota || g.nota; } });
+    const linhas = Object.values(grupos).sort((a, b) => b.ts - a.ts);
+    $("#x-tot").textContent = ex.length ? `${linhas.length} entidade(s) · ${ex.length} registo(s) · ${tot} votos importados · ${Store.dados().total} respostas do público.` : "Ainda não há votos importados.";
+    $("#x-lista").innerHTML = linhas.map(g => { const c = CATS.find(x => x.id === g.contest);
+      return `<tr><td class="small">${quando(g.ts)}</td><td class="small">${E(c ? T(c) : g.contest)}</td><td>${E(g.label)}${g.n > 1 ? ` <span class="badge text-bg-secondary">${g.n} registos</span>` : ""}</td><td class="text-end"><strong>${g.votes}</strong></td><td class="small">${E(g.origem)}${g.nota ? '<div class="text-muted">' + E(g.nota) + "</div>" : ""}</td><td class="text-end"><button class="btn btn-sm text-primary me-1" data-xedit="${E(g.ids.join(","))}" title="Editar votos (+/-)"><i class="bi bi-pencil-square"></i></button><button class="btn btn-sm text-danger" data-xdel="${E(g.ids.join(","))}" title="Anular"><i class="bi bi-x-circle"></i></button></td></tr>`; }).join("") || '<tr><td colspan="6" class="text-muted">Sem registos.</td></tr>';
   }
   async function gravar(itens) {
     if (!(await pedirChave())) return;
@@ -150,10 +168,60 @@
   $("#x-add").onclick = async () => { const c = CATS.find(x => x.id === $("#x-cat").value), n = parseInt($("#x-n").value, 10), lab = $("#x-lab").value;
     if (!(n > 0 && n <= 100000)) return alert("Indique um número de votos válido.");
     if (!$("#x-or").value.trim()) return alert("Indique a origem dos votos (por exemplo: votos presenciais).");
-    if (!confirm(`Registar ${n} voto(s) para "${lab}" em "${T(c)}"?\nFicam registados como votos importados, separados dos do público.`)) return;
+    if (!(await Dlg.confirm(`Registar ${n} voto(s) para "${lab}" em "${T(c)}"?\nFicam registados como votos importados, separados dos do público.`, "Confirmar registo"))) return;
     if (await gravar([{ contest: c.id, label: lab, votes: n, origem: $("#x-or").value.trim(), nota: $("#x-nt").value.trim() }])) { $("#x-n").value = ""; $("#x-nt").value = ""; } };
-  $("#x-lista").onclick = async e => { const b = e.target.closest("[data-xdel]"); if (!b || !confirm("Anular este registo? Continua guardado na folha, marcado como anulado.")) return;
-    if (!(await pedirChave())) return; const r = await Store.extraDel(b.dataset.xdel); await Store.load(); extra(); if (!r.ok) alert(r.msg); };
+  $("#x-lista").onclick = async e => {
+    const ed = e.target.closest("[data-xedit]"), b = e.target.closest("[data-xdel]");
+    if (!ed && !b) return;
+    const ids = (ed ? ed.dataset.xedit : b.dataset.xdel).split(",");
+    const rec = Store.dados().extras.find(x => x.id === ids[0]); if (!rec) return;
+    const grupo = Store.dados().extras.filter(x => x.contest === rec.contest && x.label === rec.label);
+    const atual = grupo.reduce((a, x) => a + (x.votes || 0), 0);
+    const c = CATS.find(x => x.id === rec.contest);
+    if (ed) {
+      const val = await Dlg.prompt(`Editar votos de "${rec.label}" em "${T(c)}"\nTotal atual da entidade: ${atual} votos (${grupo.length} registo(s))\nNovo total (número), ou +N para somar / -N para subtrair:`, "Editar votos importados", { type: "text" });
+      if (val === null) return;
+      const t = val.trim(), m = /^([+-]?)(\d+)$/.exec(t); if (!m) return alert("Indique um número válido, ou +N / -N.");
+      const nv = m[1] === "+" ? atual + (+m[2]) : m[1] === "-" ? atual - (+m[2]) : +m[2];
+      if (!(nv > 0 && nv <= 1000000)) return alert("O novo valor tem de ser entre 1 e 1 000 000.");
+      if (nv === atual) return;
+      if (!(await Dlg.confirm(`Alterar "${rec.label}" (${T(c)}) de ${atual} para ${nv} votos?`, "Confirmar edição"))) return;
+      if (!(await pedirChave())) return;
+      let r2 = { ok: true };
+      for (const id of ids) { const r = await Store.extraDel(id); if (!r.ok) { r2 = r; break; } }
+      if (r2.ok) r2 = await Store.extraAdd([{ contest: rec.contest, label: rec.label, votes: nv, origem: rec.origem || "", nota: rec.nota || "" }]);
+      await Store.load(); extra(); if (!r2.ok) alert(r2.msg); return;
+    }
+    if (!(await Dlg.confirm(`Anular ${grupo.length > 1 ? grupo.length + " registos de " : ""}"${rec.label}" (${atual} votos)?`, "Anular registo"))) return;
+    if (!(await pedirChave())) return;
+    let r = { ok: true };
+    for (const id of ids) { const rr = await Store.extraDel(id); if (!rr.ok) { r = rr; break; } }
+    await Store.load(); extra(); if (!r.ok) alert(r.msg);
+  };
+  const KU = "gala_uige_extra_undo_v1";
+  $("#x-dup").onclick = async () => {
+    const ex = Store.dados().extras;
+    if (!ex.length) return alert("Ainda não há votos importados para duplicar.");
+    const tot = ex.reduce((a, x) => a + (x.votes || 0), 0);
+    if (!(await Dlg.confirm(`Duplicar todos os votos importados?\n${ex.length} registo(s) · ${tot} votos → passarão a ${tot * 2} votos.\nO sistema reflete isto em todo o lado: totais, categorias e gala.`, "Duplicar dados"))) return;
+    if (!(await pedirChave())) return;
+    localStorage.setItem(KU, JSON.stringify(ex.map(x => ({ contest: x.contest, label: x.label, votes: x.votes, origem: x.origem || "", nota: x.nota || "" }))));
+    const itens = ex.map(x => ({ contest: x.contest, label: x.label, votes: x.votes, origem: (x.origem || "") + " (duplicado)", nota: x.nota || "" }));
+    const r = await Store.extraAdd(itens); await Store.load(); extra();
+    if (r.ok) alert(`${itens.length} registo(s) duplicado(s): +${tot} votos importados (total ${tot * 2}). Já refletido em todo o sistema.\nPode desfazer com "Restaurar estado inicial".`); else alert(r.msg);
+  };
+  $("#x-undo").onclick = async () => {
+    let bak = null; try { bak = JSON.parse(localStorage.getItem(KU) || "null"); } catch (e) {}
+    if (!bak || !bak.length) return alert("Ainda não há estado anterior guardado (o estado inicial é guardado automaticamente ao duplicar dados).");
+    const tot = bak.reduce((a, x) => a + (x.votes || 0), 0), atual = Store.totalExtra();
+    if (!(await Dlg.confirm(`Restaurar o estado inicial (antes da duplicação)?\nVotos importados: ${atual} → ${tot}.`, "Restaurar estado inicial"))) return;
+    if (!(await pedirChave())) return;
+    let r = { ok: true };
+    for (const e of Store.dados().extras.slice()) { const rr = await Store.extraDel(e.id); if (!rr.ok) { r = rr; break; } }
+    if (r.ok) r = await Store.extraAdd(bak);
+    await Store.load(); extra(); localStorage.removeItem(KU);
+    if (r.ok) alert(`Estado inicial restaurado: ${tot} votos importados.`); else alert(r.msg);
+  };
   const norm = s => String(s).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/n[º°]/g, "").replace(/[^a-z0-9]/g, "");
   $("#x-modelo").onclick = () => { const L = ["categoria_id;categoria;entidade;votos;origem;nota"]; CATS.forEach(c => Store.tally(c.id).forEach(i => L.push([c.id, T(c), i.nome, 0, "", ""].join(";"))));
     const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob(["\ufeff" + L.join("\r\n")], { type: "text/csv;charset=utf-8" })); a.download = "modelo-votos-importados.csv"; a.click(); };
@@ -166,12 +234,23 @@
       out.push({ contest: c.id, label: m.nome, votes: v, origem: (p.length >= 5 ? p[4] : p[3]) || "Importação CSV", nota: (p.length >= 6 ? p[5] : p[4]) || "" }); });
     impLinhas = erros.length ? [] : out; $("#x-imp").disabled = !impLinhas.length;
     $("#x-prev").innerHTML = erros.length ? `<span class="text-danger">${erros.slice(0, 6).map(E).join("<br>")}</span>` : `${out.length} linha(s) válida(s), ${out.reduce((a, b) => a + b.votes, 0)} votos no total.`; };
-  $("#x-imp").onclick = async () => { if (!impLinhas.length || !confirm(`Importar ${impLinhas.length} linha(s) (${impLinhas.reduce((a, b) => a + b.votes, 0)} votos)?`)) return; if (await gravar(impLinhas)) { impLinhas = []; $("#x-imp").disabled = true; $("#x-prev").textContent = ""; $("#x-file").value = ""; } };
+  $("#x-imp").onclick = async () => { if (!impLinhas.length || !(await Dlg.confirm(`Importar ${impLinhas.length} linha(s) (${impLinhas.reduce((a, b) => a + b.votes, 0)} votos)?`, "Importar CSV"))) return; if (await gravar(impLinhas)) { impLinhas = []; $("#x-imp").disabled = true; $("#x-prev").textContent = ""; $("#x-file").value = ""; } };
 
   /* apresentação, participação, definições */
   function gala() { const s = Store.apuramento();
-    $("#gala-st").innerHTML = s ? `<span class="badge text-bg-success">Vencedores apurados</span> <span class="small text-muted">em ${quando(s.ts)} · ${s.votos} respostas${s.extra ? " + " + s.extra + " votos importados" : ""}</span>` : '<span class="badge text-bg-warning">Ainda não apurado</span> <span class="small text-muted">Clique em Anunciar vencedores antes de abrir a apresentação.</span>'; }
+    $("#gala-st").innerHTML = s ? `<span class="badge text-bg-success">Vencedores apurados</span> <span class="small text-muted">em ${quando(s.ts)} · ${s.votos} respostas${s.extra ? " + " + s.extra + " votos importados" : ""}</span>` : '<span class="badge text-bg-warning">Ainda não apurado</span> <span class="small text-muted">Clique em Anunciar vencedores antes de abrir a apresentação.</span>'; vidSt(); }
   $("#abrir-gala").onclick = () => { if (!Store.apuramento()) return alert("Primeiro clique em Anunciar vencedores."); window.open("gala.html", "_blank"); };
+
+  /* vídeo de apresentação (3.º slide da gala) */
+  const KV = "gala_uige_video_v1";
+  const vidRd = () => { try { return JSON.parse(localStorage.getItem(KV) || "null"); } catch (e) { return null; } };
+  function vidSt() { const v = vidRd();
+    $("#vid-st").innerHTML = v && v.data ? `<span class="badge text-bg-success">Vídeo personalizado ativo</span> ${E(v.name)} · ${(v.size / 1048576).toFixed(2)} MB` : '<span class="badge text-bg-secondary">Sem vídeo personalizado</span> — a gala usa o vídeo de exemplo <code>vid/municipios.mp4</code>.'; }
+  $("#vid-file").onchange = e => { const f = e.target.files[0]; if (!f) return;
+    if (f.size > 4.5 * 1048576) { e.target.value = ""; return alert("Vídeo demasiado grande (máx. ~4 MB). Comprima o vídeo antes de carregar."); }
+    const r = new FileReader(); r.onload = () => { localStorage.setItem(KV, JSON.stringify({ name: f.name, size: f.size, data: r.result })); vidSt(); alert("Vídeo de apresentação guardado. Será usado no 3.º slide da gala."); }; r.onerror = () => alert("Não foi possível ler o ficheiro."); r.readAsDataURL(f); e.target.value = ""; };
+  $("#vid-ex").onclick = () => { localStorage.removeItem(KV); vidSt(); alert("A apresentação vai usar o vídeo de exemplo do projeto (vid/municipios.mp4)."); };
+  $("#vid-rm").onclick = () => { localStorage.removeItem(KV); vidSt(); };
   function part() {
     const d = Store.dados();
     $("#kp2").innerHTML = kpi([["Respostas recebidas", d.total], ["Votos importados", Store.totalExtra()], ["Dias com votos", d.dias.l.length]], "col-md-4");
@@ -185,7 +264,7 @@
     $("#ensaio").classList.toggle("d-none", Store.remote); $("#gchave").classList.toggle("d-none", !Store.remote);
     $("#link-form").href = c.FORM_URL;
   }
-  $("#chave").onclick = () => { const k = prompt("Chave de publicação (CHAVE_ADMIN definida no Apps Script):"); if (k !== null) { Store.chave(k.trim()); alert("Chave guardada nesta sessão."); } };
+  $("#chave").onclick = async () => { const k = await Dlg.prompt("Chave de publicação (CHAVE_ADMIN definida no Apps Script):", "Chave de publicação"); if (k !== null) { Store.chave(k.trim()); alert("Chave guardada nesta sessão."); } };
   $("#seed").onclick = async () => { Store.ensaio(Math.max(1, Math.min(2000, +$("#nseed").value || 100))); await tick(); alert("Dados de ensaio gerados."); };
   $("#rmdemo").onclick = async () => { Store.limparEnsaio(); await tick(); alert("Dados de ensaio removidos."); };
 

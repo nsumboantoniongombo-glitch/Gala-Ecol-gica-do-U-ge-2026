@@ -105,7 +105,7 @@
             <div class="d-flex gap-2"><button id="x-modelo" class="btn btn-outline-gala btn-sm">Descarregar modelo</button><button id="x-imp" class="btn btn-gala btn-sm" disabled>Importar</button></div>
             <div id="x-prev" class="small mt-2"></div></div>
         </div>
-        <div class="col-lg-7"><div class="painel"><h3>Registo de votos importados</h3><div id="x-tot" class="small text-muted mb-2"></div>
+        <div class="col-lg-7"><div class="painel"><div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2"><h3 class="mb-0">Registo de votos importados</h3><button id="x-dup" class="btn btn-outline-gala btn-sm"><i class="bi bi-files"></i> Duplicar dados</button><button id="x-undo" class="btn btn-outline-warning btn-sm"><i class="bi bi-arrow-counterclockwise"></i> Restaurar estado inicial</button></div><div id="x-tot" class="small text-muted mb-2"></div>
           <div class="table-responsive"><table class="table table-sm align-middle"><thead><tr><th>Data</th><th>Votação</th><th>Entidade</th><th class="text-end">Votos</th><th>Origem</th><th></th></tr></thead><tbody id="x-lista"></tbody></table></div></div></div>
       </div>
     </section>
@@ -115,7 +115,16 @@
         <p class="small text-muted mb-3">Uma página própria, em ecrã inteiro, para projectar perante o público e as entidades: estatísticas de participação, votos por categoria, gráficos e o pódio animado dos três primeiros lugares de cada categoria.</p>
         <div id="gala-st" class="mb-3"></div>
         <div class="d-flex flex-wrap gap-2"><button class="btn btn-ouro" id="anunciar2"><i class="bi bi-trophy"></i> Anunciar vencedores</button><button class="btn btn-gala" id="abrir-gala"><i class="bi bi-display"></i> Abrir apresentação da Gala</button></div></div>
-      <div class="painel"><h3>Comandos durante a apresentação</h3><div class="row small g-2">
+      <div class="painel mt-3"><h3><i class="bi bi-camera-video me-1" style="color:var(--ouro)"></i> Vídeo de apresentação</h3>
+        <p class="small text-muted mb-2">Este vídeo aparece no <strong>3.º slide</strong> da apresentação, antes dos resultados, para mostrar ao público os municípios e as escolas da província.</p>
+        <div id="vid-st" class="small mb-2"></div>
+        <div class="d-flex flex-wrap gap-2 align-items-center">
+          <label class="btn btn-outline-gala btn-sm mb-0"><i class="bi bi-upload"></i> Carregar vídeo…<input type="file" id="vid-file" accept="video/*" class="d-none"></label>
+          <button class="btn btn-outline-gala btn-sm" id="vid-ex"><i class="bi bi-file-play"></i> Usar vídeo de exemplo (vid/municipios.mp4)</button>
+          <button class="btn btn-outline-danger btn-sm" id="vid-rm"><i class="bi bi-trash"></i> Remover vídeo personalizado</button>
+        </div>
+        <div class="small text-muted mt-2">Recomendado: até ~4 MB (o vídeo fica guardado neste navegador). Se não carregar nenhum, a gala usa o vídeo de exemplo do projeto.</div></div>
+      <div class="painel mt-3"><h3>Comandos durante a apresentação</h3><div class="row small g-2">
         <div class="col-md-4"><kbd>→</kbd> ou <kbd>Espaço</kbd> avançar (cada toque revela um lugar do pódio)</div><div class="col-md-4"><kbd>←</kbd> recuar</div><div class="col-md-4"><kbd>F</kbd> ecrã inteiro</div></div></div>
     </section>
 
@@ -150,7 +159,7 @@
 <script src="vendor/jspdf.umd.min.js"></script>
 <script src="vendor/jspdf.plugin.autotable.min.js"></script>
 <script src="vendor/bootstrap.bundle.min.js"></script>
-<script src="js/config.js"></script><script src="js/store.js"></script><script src="js/report.js"></script>
+<script src="js/dialog.js"></script><script src="js/config.js"></script><script src="js/store.js"></script><script src="js/report.js"></script>
 <script src="js/admin.js"></script>
 </body>
 </html>
