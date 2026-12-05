@@ -66,3 +66,13 @@ window.Dlg = (function () {
   window.alert = msg => { Dlg.alert(String(msg)); };
   return Dlg;
 })();
+
+/* Armazenamento grande (IndexedDB) — usado para o vídeo de apresentação (até vários GB). */
+window.VidDB = (function () {
+  const DB = "gala_vid", ST = "kv";
+  function open() { return new Promise((res, rej) => { const r = indexedDB.open(DB, 1); r.onupgradeneeded = () => r.result.createObjectStore(ST); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }); }
+  async function put(key, val) { const db = await open(); return new Promise((res, rej) => { const t = db.transaction(ST, "readwrite"); t.objectStore(ST).put(val, key); t.oncomplete = () => res(true); t.onerror = () => rej(t.error); }); }
+  async function get(key) { const db = await open(); return new Promise((res, rej) => { const rq = db.transaction(ST).objectStore(ST).get(key); rq.onsuccess = () => res(rq.result || null); rq.onerror = () => rej(rq.error); }); }
+  async function del(key) { const db = await open(); return new Promise((res, rej) => { const t = db.transaction(ST, "readwrite"); t.objectStore(ST).delete(key); t.oncomplete = () => res(true); t.onerror = () => rej(t.error); }); }
+  return { put, get, del };
+})();

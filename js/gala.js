@@ -2,15 +2,15 @@
   const $ = s => document.querySelector(s), CATS = Store.CATS, E = Store.esc;
   const fmt = n => n.toFixed(1).replace(".", ",") + "%", nf = n => n.toLocaleString("pt-PT");
   let S, slides = [], steps = [], idx = 0, sub = 0, charts = {};
-  const KV = "gala_uige_video_v1";
-  const vidSrc = () => { try { const v = JSON.parse(localStorage.getItem(KV) || "null"); if (v && v.data) return v.data; } catch (e) {} return "vid/municipios.mp4"; };
+  let VSRC = "vid/municipios.mp4";
+  async function loadVid() { try { const v = await VidDB.get("video"); if (v && v.blob) VSRC = URL.createObjectURL(v.blob); } catch (e) {} }
 
   /* ajuste ao ecrã */
   const fit = () => $("#stage").style.setProperty("--s", Math.min(innerWidth / 1920, innerHeight / 1080));
   addEventListener("resize", fit); fit();
 
   /* acesso */
-  function gate() {
+  async function gate() {
     const g = $("#gate");
     if (!Store.auth()) {
       g.innerHTML = `<form class="box"><h1>Apresentação da Gala</h1><p>Acesso reservado à organização.</p><input id="ge" type="email" placeholder="Email" required><input id="gp" type="password" placeholder="Palavra-passe" required><div id="gm" style="color:#b00;font-size:.85rem;display:none">Credenciais inválidas.</div><button>Entrar</button></form>`;
@@ -23,7 +23,7 @@
       $("#ap").onclick = () => { if (!Store.dados().total) return alert("Ainda não existem votos."); const s = Store.apurar(), ex = Store.totalExtra(); if (Store.remote && ex > 0) { s.votos += ex; s.participantes = s.votos; s.extra = 0; localStorage.setItem("gala_uige_apur_v4", JSON.stringify(s)); } gate(); };
       return;
     }
-    g.classList.add("d-none"); $("#ctl").classList.remove("d-none"); build(); show(0, false);
+    g.classList.add("d-none"); $("#ctl").classList.remove("d-none"); await loadVid(); build(); show(0, false);
   }
 
   /* construção dos slides */
@@ -58,7 +58,7 @@
       </div></section>`,
       on: () => { count(); } });
     H.push({ k: "video", h: `<section class="slide cover vs">${top()}<div class="kicker anim">Conheça o território</div><h1 class="anim" style="--d:.2s">Municípios e escolas<br>da Província do Uíge</h1><div class="rule anim" style="--d:.45s"></div>
-      <div class="vwrap anim" style="--d:.6s"><video id="gala-video" src="${vidSrc()}" controls playsinline preload="metadata" autoplay="false"></video><button class="vplay" id="vplay" type="button"><i class="bi bi-play-fill"></i><span>Reproduzir</span></button></div></section>`,
+      <div class="vwrap anim" style="--d:.6s"><video id="gala-video" src="${VSRC}" controls playsinline preload="metadata" autoplay="false"></video><button class="vplay" id="vplay" type="button"><i class="bi bi-play-fill"></i><span>Reproduzir</span></button></div></section>`,
       on: () => { const v = $("#gala-video"), b = $("#vplay"); if (!v || !b) return; v.currentTime = 0; v.onplay = () => b.classList.add("d-none"); v.onpause = () => b.classList.remove("d-none"); b.onclick = () => v.play(); } });
     GR.forEach(g => {
       const cs = CATS.filter(c => c.grupo === g.id), nomes = [...new Set(cs.flatMap(c => S.cats[c.id].all.map(x => x.nome)))];

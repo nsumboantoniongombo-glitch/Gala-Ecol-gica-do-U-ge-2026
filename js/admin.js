@@ -241,16 +241,16 @@
     $("#gala-st").innerHTML = s ? `<span class="badge text-bg-success">Vencedores apurados</span> <span class="small text-muted">em ${quando(s.ts)} · ${s.votos} respostas${s.extra ? " + " + s.extra + " votos importados" : ""}</span>` : '<span class="badge text-bg-warning">Ainda não apurado</span> <span class="small text-muted">Clique em Anunciar vencedores antes de abrir a apresentação.</span>'; vidSt(); }
   $("#abrir-gala").onclick = () => { if (!Store.apuramento()) return alert("Primeiro clique em Anunciar vencedores."); window.open("gala.html", "_blank"); };
 
-  /* vídeo de apresentação (3.º slide da gala) */
-  const KV = "gala_uige_video_v1";
-  const vidRd = () => { try { return JSON.parse(localStorage.getItem(KV) || "null"); } catch (e) { return null; } };
-  function vidSt() { const v = vidRd();
-    $("#vid-st").innerHTML = v && v.data ? `<span class="badge text-bg-success">Vídeo personalizado ativo</span> ${E(v.name)} · ${(v.size / 1048576).toFixed(2)} MB` : '<span class="badge text-bg-secondary">Sem vídeo personalizado</span> — a gala usa o vídeo de exemplo <code>vid/municipios.mp4</code>.'; }
-  $("#vid-file").onchange = e => { const f = e.target.files[0]; if (!f) return;
-    if (f.size > 4.5 * 1048576) { e.target.value = ""; return alert("Vídeo demasiado grande (máx. ~4 MB). Comprima o vídeo antes de carregar."); }
-    const r = new FileReader(); r.onload = () => { localStorage.setItem(KV, JSON.stringify({ name: f.name, size: f.size, data: r.result })); vidSt(); alert("Vídeo de apresentação guardado. Será usado no 3.º slide da gala."); }; r.onerror = () => alert("Não foi possível ler o ficheiro."); r.readAsDataURL(f); e.target.value = ""; };
-  $("#vid-ex").onclick = () => { localStorage.removeItem(KV); vidSt(); alert("A apresentação vai usar o vídeo de exemplo do projeto (vid/municipios.mp4)."); };
-  $("#vid-rm").onclick = () => { localStorage.removeItem(KV); vidSt(); };
+  /* vídeo de apresentação (slide de vídeo da gala) — guardado em IndexedDB (até 5 GB) */
+  async function vidSt() { let v = null; try { v = await VidDB.get("video"); } catch (e) {}
+    $("#vid-st").innerHTML = v && v.blob ? `<span class="badge text-bg-success">Vídeo personalizado ativo</span> ${E(v.name)} · ${(v.size / 1048576).toFixed(1)} MB` : '<span class="badge text-bg-secondary">Sem vídeo personalizado</span> — a gala usa o vídeo de exemplo <code>vid/municipios.mp4</code>.'; }
+  $("#vid-file").onchange = async e => { const f = e.target.files[0]; if (!f) return;
+    if (f.size > 5 * 1024 * 1024 * 1024) { e.target.value = ""; return alert("Vídeo demasiado grande (máx. 5 GB)."); }
+    try { await VidDB.put("video", { name: f.name, size: f.size, type: f.type || "video/mp4", blob: f }); await vidSt(); alert(`Vídeo "${f.name}" guardado (${(f.size / 1048576).toFixed(1)} MB). Será usado no slide de vídeo da gala.`); }
+    catch (err) { alert("Não foi possível guardar o vídeo (o navegador não tem espaço suficiente). Tente um ficheiro mais pequeno ou mais comprimido."); }
+    e.target.value = ""; };
+  $("#vid-ex").onclick = async () => { try { await VidDB.del("video"); } catch (e) {} await vidSt(); alert("A apresentação vai usar o vídeo de exemplo do projeto (vid/municipios.mp4)."); };
+  $("#vid-rm").onclick = async () => { try { await VidDB.del("video"); } catch (e) {} await vidSt(); alert("Vídeo personalizado removido. A gala passa a usar o vídeo de exemplo (vid/municipios.mp4)."); };
   function part() {
     const d = Store.dados();
     $("#kp2").innerHTML = kpi([["Respostas recebidas", d.total], ["Votos importados", Store.totalExtra()], ["Dias com votos", d.dias.l.length]], "col-md-4");
