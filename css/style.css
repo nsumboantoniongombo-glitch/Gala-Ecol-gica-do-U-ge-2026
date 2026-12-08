@@ -111,3 +111,11 @@ kbd{background:#eee;color:#222;border:1px solid #ccc}
 .regras{display:flex;flex-wrap:wrap;justify-content:center;gap:.5rem 1.6rem;font-size:.88rem;color:#44554a;margin-bottom:1.4rem}.regras i{color:var(--ouro);margin-right:.3rem}
 .embed-card{background:#fff;border:1px solid var(--linha);border-top:3px solid var(--ouro);border-radius:3px;box-shadow:0 8px 30px rgba(20,60,35,.06);overflow:hidden}
 .embed-card iframe{display:block;width:100%;height:max(78vh,640px);border:0}
+/* cronómetro fixo da votação (canto inferior esquerdo, alto contraste) */
+.cronometro{position:fixed;left:16px;bottom:16px;z-index:60;display:flex;align-items:center;gap:12px;background:#fff;color:var(--tinta);border:2px solid var(--ouro);border-radius:14px;padding:10px 20px 10px 12px;font-size:.95rem;font-weight:600;box-shadow:0 14px 36px rgba(10,30,18,.45);white-space:nowrap;max-width:92vw}
+.cron-ic{display:flex;align-items:center;justify-content:center;width:38px;height:38px;border-radius:50%;background:var(--verde-esc);color:#ffd97a;font-size:1.3rem;flex:none;box-shadow:inset 0 0 0 2px rgba(255,217,122,.5)}
+.cronometro b{color:var(--verde-esc);font-variant-numeric:tabular-nums}
+.cronometro.fim{background:#5c1717;border-color:#ff9d9d;color:#fff}
+.cronometro.fim .cron-ic{background:#fff;color:#5c1717;box-shadow:none}
+.cronometro.fim b{color:#ffd97a}
+@media (max-width:640px){.cronometro{left:10px;bottom:10px;font-size:.78rem;padding:8px 14px 8px 8px;gap:8px}.cron-ic{width:30px;height:30px;font-size:1rem}}

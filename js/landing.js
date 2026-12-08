@@ -10,4 +10,17 @@
         <ol>${pub[c.id].top.map(i => `<li class="r${i.rk}"><span class="pos">${i.rk}.º</span><span class="nm">${E(i.nome)}</span><span class="vt">${fmt(i.pct)}<small>${i.votos} votos</small></span></li>`).join("")}</ol></div></div>`).join("") + "</div>"; }).join("");
   }
     resultados(); const atualizar = async () => { await Store.loadPub(); resultados(); }; atualizar(); setInterval(atualizar, 60000);
+
+  /* cronómetro fixo até ao fim da votação: 14/12/2026 às 23h59 (hora de Angola, UTC+1) */
+  const FIM_VOTACAO = new Date("2026-12-14T23:59:00+01:00").getTime();
+  const cronBox = $("#cronometro"), cronTxt = $("#cron-txt");
+  function tickCron() {
+    if (!cronBox || !cronTxt) return;
+    const d = FIM_VOTACAO - Date.now();
+    if (d <= 0) { cronBox.classList.add("fim"); cronBox.querySelector(".cron-ic i").className = "bi bi-lock-fill"; cronTxt.textContent = "Votação encerrada em 14/12/2026 às 23h59"; return; }
+    cronBox.classList.remove("fim"); cronBox.querySelector(".cron-ic i").className = "bi bi-stopwatch-fill";
+    const dias = Math.floor(d / 864e5), h = Math.floor(d % 864e5 / 36e5), m = Math.floor(d % 36e5 / 6e4), s = Math.floor(d % 6e4 / 1e3);
+    cronTxt.innerHTML = `FALTAM <b>${dias} dias, ${h} horas, ${m} minutos e ${s} segundos</b> para fechar a votação`;
+  }
+  tickCron(); setInterval(tickCron, 1000);
 })();
