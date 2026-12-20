@@ -35,5 +35,14 @@ p strong{color:#fff}
   <div class="badge">ATÉ 2027</div>
   <div class="foot">Por um Uíge mais verde, limpo e sustentável · <a href="mailto:admin@galaecologica.ao">admin@galaecologica.ao</a></div>
 </main>
+<script>
+/* Reabertura automática da votação (invisível para o público).
+   A partir de 1 de Outubro de 2027, quem entrar no site é levado para a página de votação.
+   Para alterar a data, basta mudar a linha abaixo. */
+(function () {
+  var REABERTURA = new Date("2027-10-01T00:00:00+01:00").getTime();
+  if (Date.now() >= REABERTURA) location.replace("votacao-2027.html");
+})();
+</script>
 </body>
 </html>

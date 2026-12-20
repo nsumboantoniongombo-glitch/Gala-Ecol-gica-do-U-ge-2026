@@ -11,8 +11,8 @@
   }
     resultados(); const atualizar = async () => { await Store.loadPub(); resultados(); }; atualizar(); setInterval(atualizar, 60000);
 
-  /* cronómetro fixo até ao fim da votação: 14/12/2026 às 23h59 (hora de Angola, UTC+1) */
-  const FIM_VOTACAO = new Date("2026-12-14T23:59:00+01:00").getTime();
+  /* cronómetro fixo até ao fim da votação: 14/12/2027 às 23h59 (hora de Angola, UTC+1) */
+  const FIM_VOTACAO = new Date("2027-12-14T23:59:00+01:00").getTime();
   const cronBox = $("#cronometro"), cronTxt = $("#cron-txt");
   function tickCron() {
     if (!cronBox || !cronTxt) return;
